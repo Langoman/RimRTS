@@ -63,12 +63,35 @@ namespace RimRTS.Skirmish
             BattlefieldLayout layout = pending;
             pending = null;
 
-            if (layout == null || layout.prefab == null || map == null)
+            if (layout == null || map == null)
             {
                 return;
             }
 
-            layout.Stamp(map);
+            if (layout.prefab != null)
+            {
+                layout.Stamp(map);
+            }
+
+            ClearFog(map);
+        }
+
+        /// <summary>
+        /// RTS skirmishes reveal the whole battlefield from the first frame. Vanilla generation
+        /// fogs undiscovered rooms (ancient dangers are the usual case), and after a prefab wipe
+        /// the room's contents are gone but its fog mask remains, showing up as black patches on
+        /// an otherwise empty map. Clearing here also keeps procedural biome battles fully visible.
+        /// </summary>
+        private static void ClearFog(Map map)
+        {
+            try
+            {
+                map.fogGrid.ClearAllFog();
+            }
+            catch (Exception exception)
+            {
+                Log.Error("[RimRTS] Failed to clear the map fog: " + exception);
+            }
         }
 
         private void Stamp(Map map)
